@@ -1,0 +1,36 @@
+$kind: http-request
+description: Registers Rahul with pincode 500001. Create the Hyderabad center first. Status 201. data.patient has no password. data.vaccinationCenter is the Hyderabad center, and that center's availableSlots is one less. The test script saves data.patient._id into patientId. Run this only once per email. A second time returns 409.
+url: "{{baseUrl}}/patients/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Rahul",
+      "email": "{{patientEmail}}",
+      "password": "rahul123",
+      "age": 21,
+      "gender": "Male",
+      "height": 175,
+      "weight": 68,
+      "city": "Hyderabad",
+      "pincode": "500001"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', function () {
+        pm.response.to.have.status(201);
+      });
+      pm.test('success is true and patient id is saved', function () {
+        var json = pm.response.json();
+        pm.expect(json.success).to.eql(true);
+        pm.expect(json.data.patient.email).to.eql(pm.environment.get('patientEmail') || 'rahul@example.com');
+        pm.expect(json.data.patient.password).to.eql(undefined);
+        pm.collectionVariables.set('patientId', json.data.patient._id);
+        pm.environment.set('patientId', json.data.patient._id);
+      });
+    language: text/javascript
+order: 1000

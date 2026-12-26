@@ -1,0 +1,508 @@
+{
+  "info": {
+    "name": "Vaccination Center Management",
+    "description": "Classroom APIs for the Vaccination Center Management System. Select the Vaccination Center Environment before you send requests. Run Admin Login, then create centers, then register the patient. The test scripts save centerId and patientId for the later requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "centerId",
+      "value": ""
+    },
+    {
+      "key": "secondCenterId",
+      "value": ""
+    },
+    {
+      "key": "patientId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Admin Module",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/login",
+            "description": "Checks the admin username and password. Sample success: status 200 and success true, data.username is admin. Wrong password returns status 401 and success false. The password is not returned."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('success is true', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.username).to.eql('admin');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Vaccination Center",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"centerName\": \"Hyderabad Vaccination Center\",\n  \"address\": \"12 Lake Road, Hyderabad\",\n  \"city\": \"Hyderabad\",\n  \"pincode\": \"500001\",\n  \"vaccineName\": \"Covishield\",\n  \"vaccinationDate\": \"2026-12-20\",\n  \"reportingTime\": \"09:30 AM\",\n  \"availableSlots\": 20,\n  \"description\": \"Bring your ID card.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/centers",
+            "description": "Creates the Hyderabad center with pincode 500001 and 20 slots. Status 201. The test script stores data._id in centerId. Pincode must be a string."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('success is true and id is saved', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.pincode).to.eql('500001');",
+                  "  pm.collectionVariables.set('centerId', json.data._id);",
+                  "  pm.environment.set('centerId', json.data._id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Second Vaccination Center",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"centerName\": \"Secunderabad Vaccination Center\",\n  \"address\": \"45 Station Road, Secunderabad\",\n  \"city\": \"Secunderabad\",\n  \"pincode\": \"500003\",\n  \"vaccineName\": \"Covaxin\",\n  \"vaccinationDate\": \"2026-12-22\",\n  \"reportingTime\": \"11:00 AM\",\n  \"availableSlots\": 15,\n  \"description\": \"Report 15 minutes early.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/centers",
+            "description": "Same create API, with pincode 500003. Status 201. The test script stores this id in secondCenterId so Delete does not remove the Hyderabad center. This does not overwrite centerId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('success is true and second id is saved', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.pincode).to.eql('500003');",
+                  "  pm.collectionVariables.set('secondCenterId', json.data._id);",
+                  "  pm.environment.set('secondCenterId', json.data._id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All Vaccination Centers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admin/centers",
+            "description": "Returns every center. Status 200. data is an array. An empty database returns an empty array and success true."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('success is true and data is an array', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Vaccination Center By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admin/centers/{{centerId}}",
+            "description": "Uses centerId saved by Create Vaccination Center. Status 200 and the Hyderabad center. A bad id returns 400. An unknown id returns 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('success is true', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data._id).to.eql(pm.environment.get('centerId') || pm.collectionVariables.get('centerId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Vaccination Center",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Bring your ID card and wear a mask.\",\n  \"reportingTime\": \"10:00 AM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/centers/{{centerId}}",
+            "description": "Updates only description and reporting time for the Hyderabad center. Status 200. This body does not change pincode or availableSlots, so existing patients stay at this center and the slot count is not reset."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('success is true and reporting time changed', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.reportingTime).to.eql('10:00 AM');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All Patient Assignments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admin/assignments",
+            "description": "Returns patient name, email, age, city, pincode, center name, address, vaccine, date, reporting time, and status. Status 200. data is an array. Run this after patient registration to see Rahul."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('success is true and data is an array', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Vaccination Center",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/admin/centers/{{secondCenterId}}",
+            "description": "Deletes the Secunderabad center saved in secondCenterId. Status 200. data.cancelledAssignments is a number. Linked assignments are marked Cancelled and the center id is cleared. Run this after Create Second Vaccination Center. It does not delete the Hyderabad center."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('success is true', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.cancelledAssignments).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/logout",
+            "description": "Demo logout. Status 200 and success true. The server does not keep a session, so nothing is cancelled on the server. The React page should forget the admin."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('success is true', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Patient Module",
+      "item": [
+        {
+          "name": "Patient Registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul\",\n  \"email\": \"{{patientEmail}}\",\n  \"password\": \"rahul123\",\n  \"age\": 21,\n  \"gender\": \"Male\",\n  \"height\": 175,\n  \"weight\": 68,\n  \"city\": \"Hyderabad\",\n  \"pincode\": \"500001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/patients/register",
+            "description": "Registers Rahul with pincode 500001. Create the Hyderabad center first. Status 201. data.patient has no password. data.vaccinationCenter is the Hyderabad center, and that center's availableSlots is one less. The test script saves data.patient._id into patientId. Run this only once per email. A second time returns 409."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('success is true and patient id is saved', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.patient.email).to.eql(pm.environment.get('patientEmail') || 'rahul@example.com');",
+                  "  pm.expect(json.data.patient.password).to.eql(undefined);",
+                  "  pm.collectionVariables.set('patientId', json.data.patient._id);",
+                  "  pm.environment.set('patientId', json.data.patient._id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patient Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{patientEmail}}\",\n  \"password\": \"rahul123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/patients/login",
+            "description": "Logs Rahul in with email and password. Status 200. data is the patient without the password, including _id. Wrong password returns 401. The test script saves data._id into patientId for the dashboard request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('success is true and patient id is saved', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.password).to.eql(undefined);",
+                  "  pm.collectionVariables.set('patientId', json.data._id);",
+                  "  pm.environment.set('patientId', json.data._id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Patient Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/patients/dashboard/{{patientId}}",
+            "description": "Uses patientId from registration or login. Status 200. data.patient holds personal details. data.vaccinationCenter holds the assigned center when the pincode matched. data.assignmentStatus is Assigned. If no center was assigned, vaccinationCenter is null and the message says no center is assigned yet. Unknown id returns 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('success is true and patient is present', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.patient).to.be.an('object');",
+                  "  pm.expect(json.data.patient.password).to.eql(undefined);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patient Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/patients/logout",
+            "description": "Demo logout. Status 200 and success true. The server does not keep a session. The React page should remove the saved patient from localStorage."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('success is true', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

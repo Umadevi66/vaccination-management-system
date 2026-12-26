@@ -1,0 +1,26 @@
+$kind: http-request
+description: "Checks the admin username and password. Sample success: status 200 and success true, data.username is admin. Wrong password returns status 401 and success false. The password is not returned."
+url: "{{baseUrl}}/admin/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "{{adminUsername}}",
+      "password": "{{adminPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('success is true', function () {
+        var json = pm.response.json();
+        pm.expect(json.success).to.eql(true);
+        pm.expect(json.data.username).to.eql('admin');
+      });
+    language: text/javascript
+order: 1000

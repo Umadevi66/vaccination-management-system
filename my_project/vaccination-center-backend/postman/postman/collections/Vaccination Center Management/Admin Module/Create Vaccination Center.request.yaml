@@ -1,0 +1,35 @@
+$kind: http-request
+description: Creates the Hyderabad center with pincode 500001 and 20 slots. Status 201. The test script stores data._id in centerId. Pincode must be a string.
+url: "{{baseUrl}}/admin/centers"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "centerName": "Hyderabad Vaccination Center",
+      "address": "12 Lake Road, Hyderabad",
+      "city": "Hyderabad",
+      "pincode": "500001",
+      "vaccineName": "Covishield",
+      "vaccinationDate": "2026-12-20",
+      "reportingTime": "09:30 AM",
+      "availableSlots": 20,
+      "description": "Bring your ID card."
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', function () {
+        pm.response.to.have.status(201);
+      });
+      pm.test('success is true and id is saved', function () {
+        var json = pm.response.json();
+        pm.expect(json.success).to.eql(true);
+        pm.expect(json.data.pincode).to.eql('500001');
+        pm.collectionVariables.set('centerId', json.data._id);
+        pm.environment.set('centerId', json.data._id);
+      });
+    language: text/javascript
+order: 2000

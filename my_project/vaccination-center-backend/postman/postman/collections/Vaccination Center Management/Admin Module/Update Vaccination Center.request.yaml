@@ -1,0 +1,26 @@
+$kind: http-request
+description: Updates only description and reporting time for the Hyderabad center. Status 200. This body does not change pincode or availableSlots, so existing patients stay at this center and the slot count is not reset.
+url: "{{baseUrl}}/admin/centers/{{centerId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "description": "Bring your ID card and wear a mask.",
+      "reportingTime": "10:00 AM"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('success is true and reporting time changed', function () {
+        var json = pm.response.json();
+        pm.expect(json.success).to.eql(true);
+        pm.expect(json.data.reportingTime).to.eql('10:00 AM');
+      });
+    language: text/javascript
+order: 6000

@@ -1,0 +1,17 @@
+$kind: http-request
+description: Returns every center. Status 200. data is an array. An empty database returns an empty array and success true.
+url: "{{baseUrl}}/admin/centers"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('success is true and data is an array', function () {
+        var json = pm.response.json();
+        pm.expect(json.success).to.eql(true);
+        pm.expect(json.data).to.be.an('array');
+      });
+    language: text/javascript
+order: 4000

@@ -1,0 +1,14 @@
+name: Vaccination Center Environment
+values:
+  - key: baseUrl
+    value: 'http://localhost:5000/api'
+  - key: adminUsername
+    value: admin
+  - key: adminPassword
+    value: admin123
+  - key: centerId
+    value: ''
+  - key: patientId
+    value: ''
+  - key: patientEmail
+    value: rahul@example.com

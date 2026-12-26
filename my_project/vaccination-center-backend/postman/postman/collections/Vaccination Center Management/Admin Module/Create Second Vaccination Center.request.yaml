@@ -1,0 +1,35 @@
+$kind: http-request
+description: Same create API, with pincode 500003. Status 201. The test script stores this id in secondCenterId so Delete does not remove the Hyderabad center. This does not overwrite centerId.
+url: "{{baseUrl}}/admin/centers"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "centerName": "Secunderabad Vaccination Center",
+      "address": "45 Station Road, Secunderabad",
+      "city": "Secunderabad",
+      "pincode": "500003",
+      "vaccineName": "Covaxin",
+      "vaccinationDate": "2026-12-22",
+      "reportingTime": "11:00 AM",
+      "availableSlots": 15,
+      "description": "Report 15 minutes early."
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', function () {
+        pm.response.to.have.status(201);
+      });
+      pm.test('success is true and second id is saved', function () {
+        var json = pm.response.json();
+        pm.expect(json.success).to.eql(true);
+        pm.expect(json.data.pincode).to.eql('500003');
+        pm.collectionVariables.set('secondCenterId', json.data._id);
+        pm.environment.set('secondCenterId', json.data._id);
+      });
+    language: text/javascript
+order: 3000

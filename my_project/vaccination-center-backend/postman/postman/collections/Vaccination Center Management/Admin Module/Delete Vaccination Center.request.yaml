@@ -1,0 +1,17 @@
+$kind: http-request
+description: Deletes the Secunderabad center saved in secondCenterId. Status 200. data.cancelledAssignments is a number. Linked assignments are marked Cancelled and the center id is cleared. Run this after Create Second Vaccination Center. It does not delete the Hyderabad center.
+url: "{{baseUrl}}/admin/centers/{{secondCenterId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('success is true', function () {
+        var json = pm.response.json();
+        pm.expect(json.success).to.eql(true);
+        pm.expect(json.data.cancelledAssignments).to.be.a('number');
+      });
+    language: text/javascript
+order: 8000

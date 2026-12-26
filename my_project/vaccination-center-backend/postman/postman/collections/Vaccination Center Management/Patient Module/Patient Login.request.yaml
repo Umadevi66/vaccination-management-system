@@ -1,0 +1,28 @@
+$kind: http-request
+description: Logs Rahul in with email and password. Status 200. data is the patient without the password, including _id. Wrong password returns 401. The test script saves data._id into patientId for the dashboard request.
+url: "{{baseUrl}}/patients/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{patientEmail}}",
+      "password": "rahul123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('success is true and patient id is saved', function () {
+        var json = pm.response.json();
+        pm.expect(json.success).to.eql(true);
+        pm.expect(json.data.password).to.eql(undefined);
+        pm.collectionVariables.set('patientId', json.data._id);
+        pm.environment.set('patientId', json.data._id);
+      });
+    language: text/javascript
+order: 2000

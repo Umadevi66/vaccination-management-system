@@ -1,0 +1,17 @@
+$kind: http-request
+description: Uses centerId saved by Create Vaccination Center. Status 200 and the Hyderabad center. A bad id returns 400. An unknown id returns 404.
+url: "{{baseUrl}}/admin/centers/{{centerId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('success is true', function () {
+        var json = pm.response.json();
+        pm.expect(json.success).to.eql(true);
+        pm.expect(json.data._id).to.eql(pm.environment.get('centerId') || pm.collectionVariables.get('centerId'));
+      });
+    language: text/javascript
+order: 5000
